@@ -1,12 +1,19 @@
 const app = require("./src/app");
+const mongoose = require("mongoose");
 
 const predictionService = require(
     "./src/services/prediction.service"
 );
 
 const PORT = 3002;
+const MONGO_URL =
+    process.env.MONGO_URL || "mongodb://localhost:27017/prediction_db";
 
 async function iniciar() {
+
+    // Conectar a MongoDB
+    await mongoose.connect(MONGO_URL);
+    console.log("Conexión a MongoDB establecida");
 
     // Inicializar modelo antes de aceptar peticiones
     await predictionService.initModel();

@@ -1,6 +1,7 @@
 const ort = require("onnxruntime-node");
 const path = require("path");
 const fs = require("fs");
+const Prediction = require("../models/prediction.model");
 
 // Rutas de los archivos del modelo
 const modelPath = path.join(
@@ -30,8 +31,8 @@ function getFeatures() {
     return norm.features;
 }
 
-// Realizar predicción
-async function predict(features) {
+// Realizar predicción y guardarla
+async function predict(features, meta = {}) {
 
     // Validar entrada
     if (
@@ -76,10 +77,24 @@ async function predict(features) {
 
     const prediction = resultado[session.outputNames[0]].data[0];
 
+    // Guardar en MongoDB
+    const doc = await Prediction.create({
+        dataId: meta.dataId ?? null,
+        features: features,
+        prediction: prediction,
+        featureCount: meta.featureCount ?? features.length,
+        source: meta.source ?? null,
+        correlationId: meta.correlationId ?? null,
+        latencyMs: latencyMs,
+        modelVersion: MODEL_VERSION
+    });
+
     // Devolver los valores
     return {
+        predictionId: doc._id.toString(),
         prediction: prediction,
-        latencyMs
+        timestamp: doc.createdAt.toISOString(),
+        latencyMs: latencyMs
     };
 }
 // Saber si el modelo está cargado

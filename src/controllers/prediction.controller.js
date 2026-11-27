@@ -10,16 +10,16 @@ function getFeatures(req, res) {
 // Procesar petición de predicción
 async function predict(req, res) {
     try {
-        const { features } = req.body || {};
+        const { features, meta } = req.body || {};
 
-        const { prediction, latencyMs } =
-            await predictionService.predict(features);
+        const resultado =
+            await predictionService.predict(features, meta);
 
         res.status(201).json({
-            predictionId: null,                  // se rellenará en la tarea 5 (MongoDB)
-            prediction: prediction,
-            timestamp: new Date().toISOString(),
-            latencyMs: latencyMs
+            predictionId: resultado.predictionId,
+            prediction: resultado.prediction,
+            timestamp: resultado.timestamp,
+            latencyMs: resultado.latencyMs
         });
 
     } catch (error) {
