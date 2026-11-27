@@ -12,11 +12,14 @@ async function predict(req, res) {
     try {
         const { features } = req.body || {};
 
-        const prediccion =
+        const { prediction, latencyMs } =
             await predictionService.predict(features);
 
-        res.json({
-            prediction: prediccion
+        res.status(201).json({
+            predictionId: null,                  // se rellenará en la tarea 5 (MongoDB)
+            prediction: prediction,
+            timestamp: new Date().toISOString(),
+            latencyMs: latencyMs
         });
 
     } catch (error) {
@@ -30,7 +33,33 @@ async function predict(req, res) {
     }
 }
 
+// Comprobar que el servicio está vivo
+function health(req, res) {
+    res.json({
+        status: "ok",
+        service: "prediction-service"
+    });
+}
+
+// Comprobar que el modelo está listo
+function ready(req, res) {
+    if (predictionService.isReady()) {
+        return res.json({
+            ready: true,
+            modelVersion: predictionService.getModelVersion()
+        });
+    }
+
+    res.status(503).json({
+        ready: false,
+        modelVersion: predictionService.getModelVersion(),
+        message: "Model is not ready"
+    });
+}
+
 module.exports = {
     getFeatures,
-    predict
+    predict,
+    health,
+    ready
 };

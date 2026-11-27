@@ -17,6 +17,7 @@ const norm = JSON.parse(
 );
 
 let session;
+const MODEL_VERSION = "v1.0";
 
 // Inicializar el modelo
 async function initModel() {
@@ -48,6 +49,9 @@ async function predict(features) {
         throw error;
     }
 
+    // Iniciar medición del tiempo
+    const inicio = performance.now();
+
     // Normalizar las entradas
     const datos = features.map((valor, i) =>
         (valor - norm.mean[i]) / norm.scale[i]
@@ -65,12 +69,33 @@ async function predict(features) {
         [session.inputNames[0]]: tensor
     });
 
-    // Devolver el consumo predicho
-    return resultado[session.outputNames[0]].data[0];
+    // Calcular latencia
+    const latencyMs = Number(
+        (performance.now() - inicio).toFixed(2)
+    );
+
+    const prediction = resultado[session.outputNames[0]].data[0];
+
+    // Devolver los valores
+    return {
+        prediction: prediction,
+        latencyMs
+    };
+}
+// Saber si el modelo está cargado
+function isReady() {
+    return Boolean(session);
+}
+
+// Versión del modelo
+function getModelVersion() {
+    return MODEL_VERSION;
 }
 
 module.exports = {
     initModel,
     getFeatures,
-    predict
+    predict,
+    isReady,
+    getModelVersion
 };
